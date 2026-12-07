@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Popote">
+<meta name="theme-color" content="#FFF6EA">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Popote — mes plats de la semaine</title>
+<style>
+:root{
+  --bg:#FFF6EA;--card:#FFFFFF;--ink:#3B2618;--mut:#8C7260;--line:#F1E2CF;
+  --tomato:#E4572E;--saffron:#F3A712;--basil:#4E8F42;--wine:#A23B5A;--plum:#6D5BA8;
+  --soft:#FCEBD7;--r:18px;
+  --font:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px}
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+button{font-family:inherit;font-size:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:16px;color:var(--ink)}
+header{position:sticky;top:0;z-index:20;background:rgba(255,246,234,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  padding:calc(12px + env(safe-area-inset-top)) 18px 10px;border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:26px;letter-spacing:-.5px;display:flex;align-items:center;gap:8px}
+header h1 small{font-size:13px;color:var(--mut);font-weight:600;letter-spacing:0;margin-left:auto}
+main{padding:14px 16px 20px;max-width:720px;margin:0 auto}
+.search{display:flex;gap:8px;margin-top:10px}
+.search input{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:10px 14px;outline:none}
+.search input:focus{border-color:var(--saffron)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:8px 14px;border-radius:999px;background:#fff;border:1.5px solid var(--line);font-weight:700;font-size:14px;white-space:nowrap}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.grid{display:grid;gap:12px}
+@media(min-width:620px){.grid{grid-template-columns:1fr 1fr}}
+.card{background:var(--card);border-radius:var(--r);padding:12px;display:flex;gap:12px;align-items:center;box-shadow:0 2px 0 var(--line);border:1.5px solid var(--line);position:relative}
+.thumb{width:64px;height:64px;border-radius:16px;display:grid;place-items:center;font-size:34px;flex:none}
+.info{flex:1;min-width:0}
+.info .cat{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.6px}
+.info h3{margin:2px 0 4px;font-size:16px;line-height:1.2}
+.meta{font-size:12.5px;color:var(--mut);display:flex;flex-wrap:wrap;gap:4px 10px;font-weight:600}
+.add{width:42px;height:42px;border-radius:14px;background:var(--soft);font-size:22px;font-weight:800;flex:none;display:grid;place-items:center;transition:transform .15s}
+.add:active{transform:scale(.9)}
+.add.on{background:var(--basil);color:#fff}
+.sum{background:linear-gradient(135deg,var(--tomato),#F07A3C 55%,var(--saffron));color:#fff;border-radius:22px;padding:16px 18px;margin-bottom:14px;box-shadow:0 6px 18px rgba(228,87,46,.25)}
+.sum .big{font-size:34px;font-weight:800;letter-spacing:-1px;line-height:1}
+.sum .lbl{font-size:13px;opacity:.9;font-weight:600}
+.sum .row{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.sum .pill{background:rgba(255,255,255,.2);border-radius:12px;padding:7px 10px;font-size:13px;font-weight:700}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 14px}
+.btn{padding:11px 16px;border-radius:14px;background:#fff;border:1.5px solid var(--line);font-weight:700;font-size:15px}
+.btn.pri{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.warn{color:var(--tomato)}
+.btn.sm{padding:8px 12px;font-size:14px;white-space:nowrap}
+.stepper{display:flex;align-items:center;background:var(--soft);border-radius:12px;flex:none}
+.stepper button{width:34px;height:34px;font-size:20px;font-weight:800}
+.stepper span{min-width:46px;text-align:center;font-weight:800;font-size:14px}
+.wrow{display:flex;gap:10px;align-items:center}
+.wrow .x{width:30px;height:30px;border-radius:10px;color:var(--mut);font-size:18px;flex:none}
+.empty{text-align:center;padding:40px 20px;color:var(--mut)}
+.empty .e{font-size:56px}
+h2{font-size:15px;margin:18px 4px 8px;text-transform:uppercase;letter-spacing:.6px;color:var(--mut)}
+.list{background:#fff;border-radius:var(--r);border:1.5px solid var(--line);overflow:hidden}
+.item{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.ck{width:26px;height:26px;border-radius:9px;border:2px solid #D9C3AA;flex:none;display:grid;place-items:center;font-size:15px;color:#fff;font-weight:900}
+.item.done .ck{background:var(--basil);border-color:var(--basil)}
+.item.done .nm{text-decoration:line-through;color:var(--mut)}
+.item .nm{flex:1;min-width:0;font-weight:700;font-size:15px}
+.item .q{display:block;font-weight:600;font-size:13px;color:var(--mut);margin-top:2px}
+.item .pr{font-weight:800;font-size:14px;white-space:nowrap}
+.item.done .pr{color:var(--mut)}
+.tg{width:48px;height:28px;border-radius:999px;background:#E6D6C3;position:relative;flex:none;transition:background .2s}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.tg.on{background:var(--basil)}
+.tg.on::after{left:23px}
+.note{font-size:12.5px;color:var(--mut);margin:8px 4px;line-height:1.4}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:30;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border-top:1px solid var(--line);display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;font-size:11.5px;font-weight:700;color:var(--mut);position:relative;border-radius:14px}
+nav button .ic{font-size:23px;line-height:1.1;filter:grayscale(.7);opacity:.75}
+nav button.on{color:var(--ink);background:var(--soft)}
+nav button.on .ic{filter:none;opacity:1}
+.badge{position:absolute;top:2px;left:calc(50% + 8px);background:var(--tomato);color:#fff;font-size:11px;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;padding:0 5px}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(59,38,24,.45);display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
+.sheet{background:var(--bg);width:100%;max-width:720px;max-height:92vh;overflow-y:auto;border-radius:26px 26px 0 0;padding-bottom:calc(24px + env(safe-area-inset-bottom));animation:up .25s ease-out;-webkit-overflow-scrolling:touch}
+@keyframes fade{from{opacity:0}}@keyframes up{from{transform:translateY(40px);opacity:.5}}
+.hero{padding:22px 20px 18px;position:relative;border-radius:26px 26px 0 0}
+.hero .em{font-size:60px;line-height:1}
+.hero h2{margin:8px 0 6px;font-size:24px;color:var(--ink);text-transform:none;letter-spacing:-.3px}
+.hero .close{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.8);font-size:18px;font-weight:800}
+.hero .meta{font-size:14px}
+.sec{padding:0 18px}
+.ingl{list-style:none;margin:0;padding:0;background:#fff;border-radius:16px;border:1.5px solid var(--line)}
+.ingl li{display:flex;justify-content:space-between;gap:10px;padding:10px 14px;border-top:1px solid var(--line);font-size:15px}
+.ingl li:first-child{border-top:0}
+.ingl li b{white-space:nowrap}
+.ingl li.st{color:var(--mut)}
+.steps{margin:0;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;display:flex;gap:12px;padding:10px 0;line-height:1.45;font-size:15px}
+.steps li::before{content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;background:var(--saffron);color:#fff;font-weight:800;display:grid;place-items:center;font-size:14px}
+.servbar{display:flex;align-items:center;justify-content:space-between;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:10px 12px;margin:14px 0}
+.servbar .t{font-weight:800}
+.servbar .s{font-size:12.5px;color:var(--mut);font-weight:600}
+.fld{display:block;margin:12px 0}
+.fld>span{display:block;font-size:13px;font-weight:800;color:var(--mut);margin:0 0 5px 2px}
+.fld input,.fld select,.fld textarea,.irow input,.irow select{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;outline:none}
+.fld textarea{min-height:120px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.irow{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:10px;margin:8px 0}
+.irow .l1{display:flex;gap:8px;align-items:center}
+.irow .l1 .iname{flex:1}
+.irow .l1 .iqty{width:80px;flex:none}
+.irow .l1 .iunit{width:44px;font-size:13px;font-weight:700;color:var(--mut);text-align:center;flex:none}
+.irow .l2{display:none;gap:8px;margin-top:8px;grid-template-columns:1fr 1fr}
+.irow.new .l2{display:grid}
+.irow .del{width:30px;flex:none;color:var(--tomato);font-weight:800;font-size:18px}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:14px;font-weight:700;font-size:14px;z-index:99;animation:fade .2s;max-width:90vw;text-align:center;white-space:nowrap}
+.storeSel{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.storeSel button{background:rgba(255,255,255,.2);color:#fff;padding:6px 11px;border-radius:10px;font-weight:700;font-size:13px}
+.storeSel button.on{background:#fff;color:var(--tomato)}
+details.plac{margin-top:16px}
+details.plac summary{list-style:none;font-size:15px;font-weight:800;color:var(--mut);padding:8px 4px;cursor:pointer}
+details.plac summary::-webkit-details-marker{display:none}
+.addx{background:#fff;border:1.5px solid var(--line);border-radius:var(--r);padding:10px;margin-bottom:6px}
+.addx .r1{display:flex;gap:8px}
+.addx .r1 input{flex:1;min-width:0}
+.addx .r2{display:grid;grid-template-columns:90px 1fr;gap:8px;margin-top:8px}
+.addx input,.addx select{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;outline:none;width:100%}
+.addx button{flex:none;width:46px;border-radius:12px;background:var(--tomato);color:#fff;font-size:22px;font-weight:800}
+.item .rm{width:28px;height:28px;border-radius:9px;color:var(--mut);font-size:15px;flex:none}
+.tag{font-size:10.5px;font-weight:800;color:var(--plum);background:#ECE8F8;border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:2px}
+.sync{padding:14px}
+.sync textarea,.sync input{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;outline:none;font-size:14px}
+.sync textarea{min-height:90px;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.sync p{margin:0 0 8px;font-size:14px;line-height:1.4}
+.sync .code{font-size:20px;font-weight:800;letter-spacing:.5px;background:var(--soft);border-radius:12px;padding:10px 12px;margin:6px 0 10px;word-break:break-all}
+.sync .st{font-weight:800;font-size:14px;margin-bottom:6px}
+.mini{font-size:12px;font-weight:700;color:var(--basil);background:#EAF3E6;border-radius:8px;padding:5px 8px;white-space:nowrap}
+</style>
+</head>
+<body>
+<header id="hd"></header>
+<main id="main"></main>
+<nav id="nav"></nav>
+<div id="modal"></div>
+<datalist id="inglist"></datalist>
+
+<script>
+/* ================= DONNÉES ================= */
+const CATS={
+  fr:{n:"Français",e:"🥖",c:"#A23B5A",bg:"#F8E1E8"},
+  it:{n:"Italien",e:"🍅",c:"#4E8F42",bg:"#E4F1DF"},
+  med:{n:"Méditerranée",e:"🫒",c:"#C27D00",bg:"#FCEFCF"},
+  mex:{n:"Tex-Mex",e:"🌮",c:"#E4572E",bg:"#FDE2D8"},
+  perso:{n:"Mes recettes",e:"⭐",c:"#6D5BA8",bg:"#ECE8F8"}
+};
+const AISLES=[["leg","🥕 Fruits & légumes"],["via","🥩 Boucherie & volaille"],["poi","🐟 Poissonnerie"],["fra","🧀 Crèmerie & frais"],["sur","❄️ Surgelés"],["epi","🍝 Épicerie"],["con","🥫 Conserves"],["boi","🍷 Boissons"],["pla","🧂 Placard & épices"],["mai","🧴 Maison & hygiène"],["div","🛍️ Divers"]];
+const AISLE_N=Object.fromEntries(AISLES);
+const STORES={lidl:{n:"Lidl",m:.85},carrefour:{n:"Carrefour",m:1},delhaize:{n:"Delhaize",m:1.15},mix:{n:"Mix des 3",m:1}};
+const UNITS={g:"g",ml:"ml",pc:"pièce",cc:"c.à.c"};
+
+/* id: [nom, unité, prix (€/kg, €/L, €/pièce ou €/c.à.c), conditionnement (0 = vrac), rayon, protéines (g/100g ou g/pièce), basique placard, libellé paquet] */
+const ING_RAW={
+  boeuf_hache:["Bœuf haché 5 %","g",13,500,"via",21],
+  poulet:["Filets de poulet","g",12,500,"via",23],
+  cuisses:["Hauts de cuisse de poulet","g",8,1000,"via",14],
+  merguez:["Merguez","g",11,350,"via",15],
+  saucisses:["Saucisses fumées","g",10,400,"via",13],
+  jambon:["Dés de jambon","g",15,200,"via",19],
+  saumon:["Pavés de saumon","g",26,250,"poi",20],
+  cabillaud:["Filets de cabillaud","g",22,400,"poi",18],
+  oeufs:["Œufs","pc",.32,6,"fra",6.5,0,"boîte de 6"],
+  feta:["Feta","g",12,200,"fra",17],
+  mozza:["Mozzarella","g",9,125,"fra",18],
+  parmesan:["Parmesan râpé","g",24,100,"fra",33],
+  emmental:["Emmental râpé","g",11,200,"fra",28],
+  creme:["Crème fraîche liquide","ml",5.5,200,"fra",2.5],
+  lait:["Lait demi-écrémé","ml",1.1,1000,"fra",3.4],
+  yaourt_grec:["Skyr ou yaourt grec","g",4.5,500,"fra",9],
+  gnocchi:["Gnocchi frais","g",4,500,"fra",5],
+  beurre:["Beurre","g",10,250,"fra",.7,1],
+  epinards:["Épinards hachés surgelés","g",3,1000,"sur",3],
+  pates:["Pâtes (penne, spaghetti…)","g",1.8,500,"epi",12],
+  riz:["Riz long / basmati","g",2.8,1000,"epi",7.5],
+  arborio:["Riz arborio (risotto)","g",4.5,500,"epi",7],
+  semoule:["Semoule moyenne","g",1.9,1000,"epi",12],
+  boulgour:["Boulgour","g",3.2,500,"epi",12],
+  lasagne:["Feuilles de lasagne","g",4,500,"epi",12],
+  tortillas:["Tortillas de blé","pc",.28,8,"epi",4.5,0,"paquet de 8"],
+  lentilles_v:["Lentilles vertes","g",4,500,"epi",24],
+  lentilles_c:["Lentilles corail","g",4.2,500,"epi",24],
+  thon:["Thon au naturel (boîte)","pc",1.9,1,"con",30],
+  pois_chiches:["Pois chiches (boîte 400 g)","pc",.95,1,"con",18],
+  haricots_r:["Haricots rouges (boîte 400 g)","pc",.95,1,"con",20],
+  haricots_b:["Haricots blancs (boîte 400 g)","pc",.95,1,"con",18],
+  mais:["Maïs doux (boîte)","pc",.95,1,"con",7],
+  tomates:["Tomates concassées (boîte 400 g)","pc",.85,1,"con",4],
+  concentre:["Concentré de tomate","g",7,140,"con",4],
+  olives:["Olives","g",13,150,"con",1],
+  pdt:["Pommes de terre","g",1.4,2500,"leg",2,0,"sac de 2,5 kg"],
+  patate_douce:["Patates douces","g",3.2,0,"leg",1.6],
+  oignon:["Oignons","pc",.3,0,"leg",1.5],
+  ail:["Ail (gousses)","pc",.07,10,"leg",.3,0,"tête"],
+  carottes:["Carottes","g",1.5,1000,"leg",.9,0,"sac de 1 kg"],
+  courgette:["Courgettes","pc",.9,0,"leg",2.5],
+  aubergine:["Aubergines","pc",1.3,0,"leg",3],
+  poivron:["Poivrons","pc",.9,0,"leg",1.5],
+  champignons:["Champignons de Paris","g",7.5,250,"leg",3],
+  poireau:["Poireaux","pc",1,0,"leg",1.5],
+  citron:["Citrons","pc",.5,0,"leg",0],
+  concombre:["Concombre","pc",.85,0,"leg",1],
+  persil:["Persil ou coriandre (botte)","pc",1.2,0,"leg",1],
+  vin_blanc:["Vin blanc (cuisine)","ml",6,750,"boi",0],
+  huile:["Huile d’olive","ml",9,1000,"pla",0,1],
+  farine:["Farine","g",1.1,1000,"pla",10,1],
+  bouillon:["Bouillon cube","pc",.15,0,"pla",0,1],
+  moutarde:["Moutarde","cc",.05,0,"pla",0,1],
+  sel:["Sel & poivre","cc",.02,0,"pla",0,1],
+  paprika:["Paprika","cc",.08,0,"pla",0,1],
+  cumin:["Cumin","cc",.08,0,"pla",0,1],
+  ras:["Ras el hanout","cc",.1,0,"pla",0,1],
+  herbes:["Herbes de Provence / origan","cc",.06,0,"pla",0,1],
+  cannelle:["Cannelle","cc",.08,0,"pla",0,1],
+  piment:["Piment / chili en poudre","cc",.08,0,"pla",0,1],
+  thym:["Thym & laurier","cc",.05,0,"pla",0,1]
+};
+/* Calories : kcal/100 g ou /100 ml, kcal par pièce, kcal par c.à.c */
+const KCAL={boeuf_hache:125,poulet:110,cuisses:160,merguez:280,saucisses:280,jambon:115,saumon:200,cabillaud:80,oeufs:75,feta:265,mozza:250,parmesan:400,emmental:380,creme:290,lait:46,yaourt_grec:80,gnocchi:150,beurre:745,epinards:25,pates:355,riz:350,arborio:350,semoule:360,boulgour:350,lasagne:355,tortillas:140,lentilles_v:330,lentilles_c:340,thon:150,pois_chiches:290,haricots_r:250,haricots_b:240,mais:230,tomates:90,concentre:80,olives:150,pdt:77,patate_douce:86,oignon:60,ail:4,carottes:40,courgette:50,aubergine:100,poivron:45,champignons:22,poireau:60,citron:20,concombre:45,persil:15,vin_blanc:70,huile:820,farine:350,bouillon:15,moutarde:5,sel:0,paprika:6,cumin:8,ras:6,herbes:3,cannelle:6,piment:6,thym:2};
+const ING={};
+for(const k in ING_RAW){const a=ING_RAW[k];ING[k]={id:k,n:a[0],u:a[1],p:a[2],pk:a[3],a:a[4],pr:a[5],b:!!a[6],pl:a[7]||"",kc:KCAL[k]||0};}
+
+/* Recettes : base 4 portions */
+const R=[
+/* ---------- FRANÇAIS ---------- */
+{id:"parmentier",n:"Hachis parmentier",e:"🥔",c:"fr",t:60,i:[["pdt",1200],["boeuf_hache",600],["oignon",2],["ail",2],["concentre",30],["lait",200],["beurre",30],["emmental",100],["herbes",1],["sel",1]],
+ s:["Éplucher et couper les pommes de terre, les cuire 20 min à l’eau salée.","Faire revenir oignons et ail émincés, ajouter le bœuf, cuire 8 min. Ajouter concentré de tomate, herbes, sel, poivre.","Écraser les pommes de terre avec le lait chaud et le beurre.","Viande au fond du plat, purée par-dessus, emmental. Four 200 °C, 20 min."]},
+{id:"poulet_champi",n:"Poulet crème & champignons, riz",e:"🍄",c:"fr",t:40,i:[["poulet",700],["champignons",500],["oignon",1],["creme",200],["moutarde",2],["bouillon",1],["riz",300],["huile",15],["sel",1]],
+ s:["Lancer la cuisson du riz.","Dorer le poulet en dés dans l’huile 6 min, réserver.","Faire revenir oignon et champignons émincés 8 min.","Ajouter crème, moutarde, bouillon émietté et le poulet. Mijoter 10 min."]},
+{id:"gratin_pates",n:"Gratin de pâtes au jambon",e:"🧀",c:"fr",t:35,i:[["pates",400],["jambon",300],["creme",200],["lait",150],["oeufs",2],["emmental",150],["sel",1]],
+ s:["Cuire les pâtes 2 min de moins que le paquet.","Battre crème, lait, œufs, sel, poivre.","Mélanger pâtes, jambon et appareil dans un plat, couvrir d’emmental.","Four 200 °C, 20 min."]},
+{id:"blanquette",n:"Blanquette de poulet express",e:"🍲",c:"fr",t:55,i:[["poulet",800],["carottes",400],["champignons",250],["oignon",1],["bouillon",2],["beurre",30],["farine",30],["creme",200],["citron",1],["riz",300],["thym",1]],
+ s:["Mettre poulet en morceaux, carottes en rondelles, oignon, thym et bouillon dans 1 L d’eau. Cuire 30 min.","Lancer le riz. Faire revenir les champignons à part.","Roux : faire fondre le beurre, ajouter la farine, puis 50 cl de bouillon de cuisson en fouettant.","Ajouter crème, jus de citron, champignons, poulet et carottes. Mijoter 5 min."]},
+{id:"gratin_poisson",n:"Gratin de cabillaud, épinards & pommes de terre",e:"🐟",c:"fr",t:55,i:[["pdt",1000],["cabillaud",600],["epinards",500],["creme",200],["emmental",100],["ail",2],["sel",1]],
+ s:["Cuire les pommes de terre en rondelles 15 min à l’eau.","Faire décongeler les épinards à la poêle avec l’ail, bien égoutter.","Plat : pommes de terre, épinards, cabillaud en morceaux, crème salée-poivrée, emmental.","Four 200 °C, 25 min."]},
+{id:"poulet_four",n:"Poulet rôti & légumes au four",e:"🍗",c:"fr",t:60,i:[["cuisses",1300],["pdt",1000],["carottes",400],["oignon",2],["ail",4],["herbes",2],["huile",40],["sel",1]],
+ s:["Préchauffer le four à 210 °C.","Couper pommes de terre, carottes et oignons en gros morceaux.","Tout mettre sur une plaque avec l’ail en chemise, huile, herbes, sel, poivre. Poulet par-dessus, peau vers le haut.","Cuire 45-50 min en remuant les légumes à mi-cuisson."]},
+{id:"lentilles_saucisses",n:"Lentilles aux saucisses fumées",e:"🌭",c:"fr",t:50,i:[["saucisses",500],["lentilles_v",350],["carottes",300],["oignon",1],["ail",2],["bouillon",1],["thym",1],["moutarde",1]],
+ s:["Faire revenir oignon et carottes en dés.","Ajouter lentilles rincées, ail, thym, bouillon et 3 fois leur volume d’eau.","Cuire 25 min, ajouter les saucisses coupées les 10 dernières minutes.","Hors du feu, ajouter la moutarde."]},
+{id:"basquaise",n:"Poulet basquaise & riz",e:"🫑",c:"fr",t:50,i:[["poulet",800],["poivron",3],["tomates",1],["oignon",2],["ail",2],["paprika",1],["piment",.5],["riz",300],["huile",20],["sel",1]],
+ s:["Dorer le poulet en morceaux dans l’huile, réserver.","Faire revenir oignons et poivrons en lanières 10 min.","Ajouter ail, tomates, paprika, piment et le poulet. Mijoter 25 min.","Servir avec le riz."]},
+{id:"saumon_poireaux",n:"Saumon & fondue de poireaux, riz",e:"🍣",c:"fr",t:35,i:[["saumon",500],["poireau",3],["creme",200],["citron",1],["riz",300],["beurre",20],["sel",1]],
+ s:["Lancer le riz.","Émincer les poireaux, les faire fondre 15 min au beurre à couvert.","Ajouter la crème, poser le saumon en cubes dessus, couvrir 8 min.","Arroser de citron."]},
+/* ---------- ITALIEN ---------- */
+{id:"lasagnes",n:"Lasagnes bolognaise",e:"🍝",c:"it",t:70,i:[["boeuf_hache",600],["lasagne",300],["tomates",2],["oignon",1],["carottes",150],["ail",2],["lait",500],["beurre",40],["farine",40],["emmental",120],["herbes",1],["sel",1]],
+ s:["Bolognaise : revenir oignon, carotte, ail hachés, ajouter le bœuf puis les tomates et les herbes. Mijoter 15 min.","Béchamel : beurre fondu + farine, puis le lait en fouettant jusqu’à épaississement. Saler.","Alterner béchamel, pâtes, bolognaise. Finir par béchamel + emmental.","Four 190 °C, 35 min."]},
+{id:"penne_four",n:"Penne au four poulet, tomate & mozza",e:"🧀",c:"it",t:40,i:[["pates",400],["poulet",600],["tomates",2],["mozza",250],["parmesan",40],["ail",2],["herbes",1],["huile",15]],
+ s:["Cuire les penne 2 min de moins que le paquet.","Dorer le poulet en dés avec l’ail, ajouter tomates et origan, mijoter 10 min.","Mélanger avec les pâtes dans un plat, ajouter mozza en morceaux et parmesan.","Four 200 °C, 15 min."]},
+{id:"risotto",n:"Risotto poulet & champignons",e:"🍄",c:"it",t:45,i:[["arborio",320],["poulet",600],["champignons",400],["oignon",1],["bouillon",2],["vin_blanc",100],["parmesan",60],["beurre",20]],
+ s:["Dissoudre les bouillons dans 1,2 L d’eau chaude.","Dorer poulet puis champignons, réserver.","Revenir l’oignon, ajouter le riz 2 min, déglacer au vin.","Ajouter le bouillon louche par louche 18 min. Finir avec poulet, champignons, parmesan, beurre. (Ajouter un peu d’eau au réchauffage.)"]},
+{id:"polpette",n:"Boulettes de bœuf sauce tomate & spaghetti",e:"🍝",c:"it",t:45,i:[["boeuf_hache",600],["oeufs",1],["parmesan",40],["tomates",2],["oignon",1],["ail",2],["herbes",1],["pates",350],["huile",20],["sel",1]],
+ s:["Mélanger bœuf, œuf, parmesan, sel, poivre. Former 20 boulettes.","Les dorer dans l’huile, réserver.","Revenir oignon et ail, ajouter tomates et herbes, remettre les boulettes. Mijoter 20 min.","Servir avec les spaghetti."]},
+{id:"gnocchi",n:"Gnocchi gratinés poulet & épinards",e:"🥬",c:"it",t:35,i:[["gnocchi",1000],["poulet",500],["epinards",400],["creme",200],["parmesan",50],["ail",2],["sel",1]],
+ s:["Dorer le poulet en dés avec l’ail.","Ajouter les épinards, cuire jusqu’à évaporation de l’eau.","Ajouter crème et gnocchi crus, mélanger, verser dans un plat.","Parmesan dessus, four 200 °C, 15 min."]},
+{id:"bolo_lentilles",n:"Pâtes bolognaise bœuf-lentilles",e:"💪",c:"it",t:45,i:[["boeuf_hache",500],["lentilles_c",150],["tomates",2],["oignon",1],["carottes",150],["ail",2],["concentre",30],["pates",400],["parmesan",40],["herbes",1]],
+ s:["Revenir oignon, carotte, ail hachés puis le bœuf.","Ajouter lentilles corail rincées, tomates, concentré, herbes et 30 cl d’eau.","Mijoter 20 min (les lentilles fondent dans la sauce).","Servir avec les pâtes et le parmesan."]},
+{id:"pates_thon",n:"Pâtes au thon, tomate & olives",e:"🐟",c:"it",t:25,i:[["pates",400],["thon",3],["tomates",2],["olives",100],["ail",2],["herbes",1],["huile",20],["parmesan",30]],
+ s:["Cuire les pâtes.","Revenir l’ail dans l’huile, ajouter tomates et origan, mijoter 10 min.","Ajouter thon égoutté et olives, chauffer 3 min.","Mélanger aux pâtes, parmesan."]},
+/* ---------- MÉDITERRANÉE ---------- */
+{id:"tajine",n:"Tajine de poulet citron & olives",e:"🍋",c:"med",t:60,i:[["cuisses",1200],["oignon",2],["ail",3],["citron",2],["olives",150],["ras",2],["bouillon",1],["persil",1],["semoule",300],["huile",20]],
+ s:["Dorer le poulet dans l’huile en cocotte.","Ajouter oignons émincés, ail, ras el hanout, bouillon + 40 cl d’eau.","Couvrir et cuire 35 min. Ajouter citron en quartiers et olives, 10 min de plus.","Servir avec la semoule et le persil."]},
+{id:"couscous",n:"Couscous poulet-merguez",e:"🥘",c:"med",t:60,i:[["cuisses",800],["merguez",350],["carottes",300],["courgette",2],["pois_chiches",1],["tomates",1],["oignon",1],["ras",2],["bouillon",1],["semoule",300]],
+ s:["Dorer le poulet en cocotte, ajouter oignon, carottes, tomates, ras el hanout, bouillon + 1 L d’eau. Cuire 25 min.","Ajouter courgettes et pois chiches, 15 min.","Griller les merguez à la poêle.","Préparer la semoule (même volume d’eau bouillante, 5 min)."]},
+{id:"moussaka",n:"Moussaka",e:"🍆",c:"med",t:70,i:[["aubergine",3],["boeuf_hache",600],["tomates",1],["oignon",1],["ail",2],["cannelle",1],["lait",400],["beurre",35],["farine",35],["emmental",80],["huile",40],["sel",1]],
+ s:["Aubergines en tranches badigeonnées d’huile, four 220 °C 20 min.","Revenir oignon et ail, ajouter bœuf, tomates, cannelle. Mijoter 15 min.","Béchamel : beurre + farine, puis lait en fouettant.","Couches aubergines / viande, béchamel + emmental. Four 190 °C, 25 min."]},
+{id:"shakshuka",n:"Shakshuka pois chiches & feta, boulgour",e:"🍳",c:"med",t:35,i:[["oeufs",8],["pois_chiches",1],["poivron",2],["tomates",2],["oignon",1],["ail",2],["feta",200],["cumin",1],["paprika",1],["boulgour",200],["huile",20]],
+ s:["Lancer le boulgour.","Revenir oignon et poivrons 8 min, ajouter ail, épices, tomates, pois chiches. Mijoter 10 min.","Creuser 8 puits, casser les œufs, couvrir 8-10 min (œufs bien pris pour le réchauffage).","Émietter la feta dessus."]},
+{id:"keftas",n:"Keftas de bœuf, boulgour & sauce yaourt",e:"🧆",c:"med",t:45,i:[["boeuf_hache",600],["oignon",1],["persil",1],["cumin",1],["paprika",1],["boulgour",300],["yaourt_grec",300],["citron",1],["courgette",2],["ail",1],["huile",20],["sel",1]],
+ s:["Mélanger bœuf, oignon râpé, moitié du persil, épices, sel. Former 16 keftas.","Lancer le boulgour. Poêler les courgettes en dés.","Cuire les keftas 10 min à la poêle.","Sauce : yaourt, citron, ail, reste du persil."]},
+{id:"souvlaki",n:"Poulet souvlaki, riz citronné & tzatziki",e:"🏛️",c:"med",t:45,i:[["poulet",800],["yaourt_grec",400],["citron",2],["ail",3],["herbes",2],["concombre",1],["riz",300],["huile",30],["sel",1]],
+ s:["Mariner le poulet en cubes 15 min : huile, jus d’1 citron, 2 gousses d’ail, origan.","Cuire le riz, ajouter le zeste du 2e citron.","Cuire le poulet à la poêle bien chaude 10 min.","Tzatziki : yaourt, concombre râpé essoré, ail, sel."]},
+{id:"harira",n:"Harira lentilles, pois chiches & poulet",e:"🍲",c:"med",t:50,i:[["poulet",400],["lentilles_c",200],["pois_chiches",1],["tomates",1],["oignon",1],["carottes",200],["ras",2],["bouillon",2],["citron",1],["persil",1]],
+ s:["Revenir oignon et carottes en dés.","Ajouter poulet en dés, ras el hanout, tomates, lentilles, bouillon + 1,2 L d’eau.","Cuire 25 min, ajouter les pois chiches 5 min.","Finir avec citron et persil. Plat complet, très bon réchauffé."]},
+{id:"saumon_med",n:"Saumon au four, légumes du soleil & boulgour",e:"☀️",c:"med",t:40,i:[["saumon",600],["courgette",2],["poivron",2],["oignon",1],["boulgour",250],["feta",100],["citron",1],["herbes",1],["huile",30],["sel",1]],
+ s:["Légumes en dés sur une plaque, huile, herbes, sel. Four 210 °C 15 min.","Lancer le boulgour.","Poser le saumon sur les légumes, 12 min de plus.","Finir avec feta émiettée et citron."]},
+/* ---------- TEX-MEX ---------- */
+{id:"chili",n:"Chili con carne & riz",e:"🌶️",c:"mex",t:60,i:[["boeuf_hache",600],["haricots_r",2],["tomates",2],["oignon",2],["poivron",1],["ail",2],["mais",1],["cumin",2],["paprika",1],["piment",1],["riz",300],["huile",15]],
+ s:["Revenir oignons, poivron, ail.","Ajouter le bœuf et les épices, cuire 5 min.","Ajouter tomates, haricots et maïs égouttés. Mijoter 30 min.","Servir avec le riz (encore meilleur le lendemain)."]},
+{id:"bowl",n:"Burrito bowl au poulet",e:"🥙",c:"mex",t:40,i:[["poulet",700],["riz",300],["haricots_r",1],["mais",1],["poivron",2],["oignon",1],["citron",1],["yaourt_grec",200],["paprika",1],["cumin",1],["huile",20],["sel",1]],
+ s:["Lancer le riz.","Mariner le poulet en lanières : huile, paprika, cumin, sel. Le cuire 8 min.","Poêler poivrons et oignon 8 min, ajouter haricots et maïs.","Composer les boîtes : riz, légumes, poulet. Sauce yaourt-citron à part."]},
+{id:"enchiladas",n:"Enchiladas de poulet gratinées",e:"🌯",c:"mex",t:50,i:[["tortillas",8],["poulet",600],["haricots_r",1],["tomates",2],["oignon",1],["mais",1],["cumin",1],["paprika",1],["emmental",150]],
+ s:["Revenir oignon et poulet en dés avec les épices.","Ajouter haricots, maïs et une boîte de tomates.","Garnir et rouler les tortillas, les serrer dans un plat.","Napper de la 2e boîte de tomates, emmental. Four 200 °C, 20 min."]},
+{id:"chili_blanc",n:"Chili blanc au poulet & haricots",e:"🤍",c:"mex",t:45,i:[["poulet",700],["haricots_b",2],["mais",1],["oignon",1],["ail",2],["bouillon",1],["cumin",2],["piment",.5],["creme",100],["riz",250],["citron",1]],
+ s:["Revenir oignon et ail, ajouter le poulet en dés et les épices.","Ajouter haricots, maïs, bouillon + 40 cl d’eau. Mijoter 20 min.","Écraser une louche de haricots pour épaissir, ajouter crème et citron.","Servir avec le riz."]},
+{id:"gratin_mex",n:"Gratin mexicain bœuf & patates douces",e:"🍠",c:"mex",t:60,i:[["patate_douce",1000],["boeuf_hache",500],["haricots_r",1],["tomates",1],["mais",1],["oignon",1],["emmental",120],["cumin",1],["paprika",1],["huile",20]],
+ s:["Patates douces en cubes, huile, four 210 °C 25 min.","Revenir oignon et bœuf avec les épices, ajouter tomates, haricots, maïs. Mijoter 10 min.","Mélanger avec les patates douces dans un plat, emmental.","Four 200 °C, 15 min."]}
+];
+R.forEach(r=>r.b=4);
+
+/* ================= ÉTAT ================= */
+const KEY="popote_v1";
+let S={week:{},checked:{},stock:{},store:"mix",customR:{},customI:{},extras:{},xhist:{}};
+let UI={tab:"recettes",filter:"all",q:""};
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||"null");if(d)S=Object.assign(S,d);}catch(e){}migrate();}
+function migrate(){
+  if(Array.isArray(S.customR)){const o={};S.customR.forEach(r=>o[r.id]=r);S.customR=o;}
+  if(Array.isArray(S.extras)){const o={};S.extras.forEach(e=>o[e.id]=e);S.extras=o;}
+  ["week","checked","stock","customR","customI","extras","xhist"].forEach(k=>{if(!S[k]||typeof S[k]!=="object")S[k]={};});
+  if(!STORES[S.store])S.store="mix";
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+load();
+
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ing=id=>S.customI[id]||ING[id];
+const allR=()=>R.concat(Object.values(S.customR));
+const rec=id=>allR().find(r=>r.id===id);
+const mult=()=>STORES[S.store]?.m||1;
+const inStock=id=>id in S.stock?S.stock[id]:!!ing(id)?.b;
+const div=u=>(u==="g"||u==="ml")?1000:1;
+const costOf=(id,q)=>{const x=ing(id);return x?x.p*q/div(x.u)*mult():0;};
+const kcalOf=(id,q)=>{const x=ing(id);if(!x||!x.kc)return 0;return (x.u==="g"||x.u==="ml")?q*x.kc/100:q*x.kc;};
+const protOf=(id,q)=>{const x=ing(id);if(!x)return 0;return x.u==="pc"?q*x.pr:(x.u==="cc"?0:q*x.pr/100);};
+const num=(n,d=2)=>(+n.toFixed(d)).toString().replace(".",",");
+const eur=n=>n.toFixed(2).replace(".",",")+" €";
+const half=q=>Math.round(q*2)/2;
+
+function fmtQ(q,u){
+  if(u==="g"){const r=Math.round(q/5)*5;return r>=1000?num(r/1000)+" kg":r+" g";}
+  if(u==="ml"){const r=Math.round(q/10)*10;return r>=1000?num(r/1000)+" L":num(r/10,1)+" cl";}
+  if(u==="cc")return num(half(q),1)+" c.à.c";
+  return num(half(q),1);
+}
+function buyQ(x,q){
+  if(x.pk>0)return Math.ceil(q/x.pk-1e-6)*x.pk;
+  if(x.u==="pc")return Math.ceil(q-1e-6);
+  return q;
+}
+function buyLabel(x,q){
+  if(x.u==="cc")return "";
+  if(x.pk>0&&!(x.u==="pc"&&x.pk===1)){
+    const n=Math.ceil(q/x.pk-1e-6);
+    return "→ "+n+" × "+(x.pl||fmtQ(x.pk,x.u));
+  }
+  return "";
+}
+function recipeStats(r,serv){
+  const k=serv/r.b;let cost=0,prot=0,kcal=0;
+  r.i.forEach(([id,q])=>{if(!inStock(id))cost+=costOf(id,q*k);prot+=protOf(id,q*k);kcal+=kcalOf(id,q*k);});
+  return {cost,prot,kcal,perCost:cost/serv,perProt:prot/serv,perKcal:kcal/serv};
+}
+
+/* Liste de courses agrégée */
+function shopping(){
+  const need={};
+  for(const rid in S.week){const r=rec(rid);if(!r)continue;const k=S.week[rid]/r.b;
+    r.i.forEach(([id,q])=>{if(ing(id))need[id]=(need[id]||0)+q*k;});}
+  const buy=[],stock=[];let total=0,portionCost=0,left=0;
+  for(const id in need){const x=ing(id),q=need[id];
+    if(inStock(id)){stock.push({id,x,q});continue;}
+    const bq=buyQ(x,q),c=costOf(id,bq);total+=c;portionCost+=costOf(id,q);
+    const done=!!S.checked[id];if(!done)left+=c;
+    buy.push({id,x,q,bq,c,done});}
+  const extras=Object.values(S.extras);let foodTotal=total;
+  extras.forEach(e=>{total+=e.p||0;if(!e.done)left+=e.p||0;});
+  return {buy,stock,total,foodTotal,portionCost,left,extras};
+}
+const weekPortions=()=>Object.values(S.week).reduce((a,b)=>a+b,0);
+
+/* ================= RENDU ================= */
+function render(){
+  renderHeader();renderNav();
+  const m=document.getElementById("main");
+  m.innerHTML=UI.tab==="recettes"?vRecettes():UI.tab==="semaine"?vSemaine():UI.tab==="courses"?vCourses():vPlacard();
+  if(UI.tab==="recettes"){const i=document.getElementById("q");if(i&&UI.focus){i.focus();i.setSelectionRange(i.value.length,i.value.length);}}
+}
+function renderHeader(){
+  const t={recettes:"🍲 Popote",semaine:"🗓️ Ma semaine",courses:"🛒 Courses",placard:"🧂 Placard & synchro"}[UI.tab];
+  let extra="";
+  if(UI.tab==="recettes"){
+    extra=`<div class="search"><input id="q" type="search" placeholder="Chercher un plat, un ingrédient…" value="${esc(UI.q)}" oninput="UI.q=this.value;UI.focus=true;renderMain()"><button class="btn pri sm" onclick="openForm()">＋ Recette</button></div>
+    <div class="chips">${[["all","Tout","🍽️"],...Object.entries(CATS).map(([k,v])=>[k,v.n,v.e])].map(([k,n,e])=>`<button class="chip ${UI.filter===k?"on":""}" onclick="UI.filter='${k}';render()">${e} ${n}</button>`).join("")}</div>`;
+  }
+  document.getElementById("hd").innerHTML=`<h1>${t}<small>${SY.code?syncDot()+" ":""}${STORES[S.store].n}</small></h1>${extra}`;
+}
+function renderMain(){document.getElementById("main").innerHTML=vRecettes();}
+function renderNav(){
+  const n=Object.keys(S.week).length;const sh=shopping();const rest=sh.buy.filter(b=>!b.done).length+sh.extras.filter(e=>!e.done).length;
+  const tabs=[["recettes","📖","Recettes",0],["semaine","🗓️","Semaine",n],["courses","🛒","Courses",rest],["placard","🧂","Placard",0]];
+  document.getElementById("nav").innerHTML=tabs.map(([k,ic,l,b])=>`<button class="${UI.tab===k?"on":""}" onclick="go('${k}')"><span class="ic">${ic}</span>${l}${b?`<span class="badge">${b}</span>`:""}</button>`).join("");
+}
+function go(t){UI.tab=t;UI.focus=false;render();window.scrollTo(0,0);}
+
+function card(r){
+  const cat=CATS[r.c]||CATS.perso;const serv=S.week[r.id]||r.b;const st=recipeStats(r,serv);const on=r.id in S.week;
+  return `<div class="card" onclick="openDetail('${r.id}')">
+    <div class="thumb" style="background:${cat.bg}">${esc(r.e||"🍽️")}</div>
+    <div class="info"><div class="cat" style="color:${cat.c}">${cat.n}</div><h3>${esc(r.n)}</h3>
+    <div class="meta"><span>⏱ ${r.t} min</span><span>🔥 ${Math.round(st.perKcal)} kcal</span><span>💪 ${Math.round(st.perProt)} g</span><span>💶 ${eur(st.perCost)}/part</span></div></div>
+    <button class="add ${on?"on":""}" onclick="event.stopPropagation();toggleWeek('${r.id}')" aria-label="Ajouter">${on?"✓":"＋"}</button></div>`;
+}
+function vRecettes(){
+  const q=UI.q.trim().toLowerCase();
+  let list=allR().filter(r=>UI.filter==="all"||r.c===UI.filter);
+  if(q)list=list.filter(r=>r.n.toLowerCase().includes(q)||r.i.some(([id])=>ing(id)?.n.toLowerCase().includes(q)));
+  if(!list.length)return `<div class="empty"><div class="e">🍳</div><p>${UI.filter==="perso"&&!q?"Pas encore de recette perso.<br>Ajoute la tienne avec « ＋ Recette ».":"Aucun plat trouvé."}</p></div>`;
+  return `<p class="note">${list.length} plats · ~1 h max · se réchauffent bien · base 4 portions (2 le soir + 2 au boulot)</p><div class="grid">${list.map(card).join("")}</div>`;
+}
+
+function vSemaine(){
+  const ids=Object.keys(S.week).filter(rec);
+  if(!ids.length)return `<div class="empty"><div class="e">🗓️</div><p>Aucun plat choisi pour la semaine.</p><div class="btns" style="justify-content:center"><button class="btn pri" onclick="go('recettes')">Choisir mes plats</button><button class="btn" onclick="fillWeek()">🎲 Au hasard (5 plats)</button></div></div>`;
+  const sh=shopping();const portions=weekPortions();
+  let prot=0,kcal=0;ids.forEach(id=>{const st=recipeStats(rec(id),S.week[id]);prot+=st.prot;kcal+=st.kcal;});
+  return `<div class="sum"><div class="lbl">Budget courses repas estimé</div><div class="big">${eur(sh.foodTotal)}</div>
+    <div class="row"><span class="pill">🍽️ ${ids.length} plats</span><span class="pill">🥡 ${portions} portions</span><span class="pill">💶 ${eur(sh.portionCost/portions)}/portion</span><span class="pill">🔥 ${Math.round(kcal/portions)} kcal/portion</span><span class="pill">💪 ${Math.round(prot/portions)} g prot./portion</span></div></div>
+    <div class="btns"><button class="btn pri" onclick="go('courses')">🛒 Voir la liste</button>${ids.length<5?`<button class="btn" onclick="fillWeek()">🎲 Compléter à 5</button>`:""}<button class="btn warn" onclick="clearWeek()">Vider</button></div>
+    <div class="grid">${ids.map(id=>{const r=rec(id),cat=CATS[r.c]||CATS.perso,st=recipeStats(r,S.week[id]);
+      return `<div class="card" onclick="openDetail('${id}')"><div class="thumb" style="background:${cat.bg}">${esc(r.e||"🍽️")}</div>
+      <div class="info"><h3>${esc(r.n)}</h3><div class="meta"><span>⏱ ${r.t} min</span><span>🔥 ${Math.round(st.perKcal)} kcal</span><span>💶 ${eur(st.cost)}</span></div>
+      <div class="wrow" style="margin-top:8px" onclick="event.stopPropagation()">${stepper(id,S.week[id])}<span style="flex:1"></span><button class="x" onclick="toggleWeek('${id}')">✕</button></div></div></div>`;}).join("")}</div>
+    <p class="note">Le budget compte les paquets entiers (ex. 500 g de pâtes même si tu n’en utilises que 400 g). Le coût/portion, lui, ne compte que ce que tu cuisines : la différence, c’est ce qui reste dans tes placards.</p>`;
+}
+function stepper(id,v){return `<div class="stepper"><button onclick="setServ('${id}',${v-1})">−</button><span>${v} pers.</span><button onclick="setServ('${id}',${v+1})">+</button></div>`;}
+
+function addBox(){
+  return `<div class="addx"><div class="r1"><input id="xn" list="xlist" placeholder="Autre article : lessive, PQ, café…" oninput="xFill(this.value)" onkeydown="if(event.key==='Enter')addExtra()"><button onclick="addExtra()">＋</button></div>
+  <div class="r2"><input id="xp" type="number" inputmode="decimal" step="any" placeholder="Prix €"><select id="xa">${AISLES.map(([k,v])=>`<option value="${k}" ${k==="mai"?"selected":""}>${v}</option>`).join("")}</select></div></div>
+  <datalist id="xlist">${Object.keys(S.xhist).map(n=>`<option value="${esc(n)}">`).join("")}</datalist>`;
+}
+function vCourses(){
+  const sh=shopping();
+  const storeBtns=Object.entries(STORES).map(([k,v])=>`<button class="${S.store===k?"on":""}" onclick="setStore('${k}')">${v.n}</button>`).join("");
+  const nTot=sh.buy.length+sh.extras.length,doneN=sh.buy.filter(b=>b.done).length+sh.extras.filter(e=>e.done).length;
+  const xTot=sh.total-sh.foodTotal;
+  let html=`<div class="sum"><div class="lbl">Reste à mettre dans le caddie</div><div class="big">${eur(sh.left)}</div>
+    <div class="row"><span class="pill">Total ≈ ${eur(sh.total)}</span>${xTot>0?`<span class="pill">🍽️ ${eur(sh.foodTotal)} · 🧴 ${eur(xTot)}</span>`:""}<span class="pill">✅ ${doneN}/${nTot} articles</span></div>
+    <div class="storeSel">${storeBtns}</div></div>
+    ${addBox()}
+    <div class="btns"><button class="btn sm" onclick="shareList()">📤 Partager</button><button class="btn sm" onclick="resetChecks()">↺ Décocher</button>${sh.extras.some(e=>e.done)?`<button class="btn sm warn" onclick="clearExtrasDone()">🧹 Retirer les extras cochés</button>`:""}</div>`;
+  if(!nTot&&!sh.stock.length){
+    return html+`<div class="empty"><div class="e">🛒</div><p>Choisis des plats pour la semaine et la liste se remplit toute seule. Tu peux aussi ajouter des articles ci-dessus.</p><button class="btn pri" onclick="go('recettes')">Choisir mes plats</button></div>`;
+  }
+  AISLES.forEach(([a,label])=>{
+    const items=sh.buy.filter(b=>b.x.a===a).map(b=>({...b,ex:false,n:b.x.n}))
+      .concat(sh.extras.filter(e=>e.a===a).map(e=>({ex:true,id:e.id,n:e.n,c:e.p||0,done:!!e.done})))
+      .sort((p,q)=>(p.done-q.done)||p.n.localeCompare(q.n));
+    if(!items.length)return;
+    html+=`<h2>${label}</h2><div class="list">${items.map(b=>b.ex?
+      `<div class="item ${b.done?"done":""}" onclick="toggleExtra('${b.id}')"><span class="ck">${b.done?"✓":""}</span><span class="nm">${esc(b.n)}<span class="tag">hors repas</span></span><span class="pr">${b.c?eur(b.c):"—"}</span><button class="rm" onclick="event.stopPropagation();delExtra('${b.id}')">✕</button></div>`:
+      `<div class="item ${b.done?"done":""}" onclick="toggleCheck('${b.id}')">
+      <span class="ck">${b.done?"✓":""}</span><span class="nm">${esc(b.x.n)}<span class="q">${b.x.u==="pc"?"× "+fmtQ(b.x.pk>1?b.q:b.bq,"pc"):fmtQ(b.q,b.x.u)} ${buyLabel(b.x,b.q)}</span></span><span class="pr">${eur(b.c)}</span></div>`).join("")}</div>`;
+  });
+  if(sh.stock.length){
+    html+=`<details class="plac"><summary>🧂 Déjà au placard — non comptés (${sh.stock.length}) ▾</summary><div class="list">${sh.stock.sort((p,q)=>p.x.n.localeCompare(q.x.n)).map(s=>`<div class="item">
+      <span class="nm">${esc(s.x.n)}<span class="q">${s.x.u==="pc"?"× "+fmtQ(s.q,"pc"):fmtQ(s.q,s.x.u)}</span></span><button class="mini" onclick="setStock('${s.id}',false)">À racheter</button></div>`).join("")}</div></details>`;
+  }
+  html+=`<p class="note">Prix des repas estimés pour Bruxelles (base Carrefour ; Lidl ≈ −15 %, Delhaize ≈ +15 %). Les articles hors repas gardent le prix que tu saisis (facultatif) et restent dans la liste jusqu’à ce que tu les retires.</p>`;
+  return html;
+}
+function xFill(v){const h=S.xhist[v.trim()];if(!h)return;if(h.p)document.getElementById("xp").value=h.p;document.getElementById("xa").value=h.a;}
+function addExtra(){
+  const n=document.getElementById("xn").value.trim();if(!n)return toast("Tape le nom de l’article");
+  const p=parseFloat(String(document.getElementById("xp").value).replace(",","."))||0;const a=document.getElementById("xa").value;
+  const e={id:"x"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),n,p,a,done:false};
+  S.extras[e.id]=e;S.xhist[n]={p,a};save();sync([["extras",e.id],e],[["xhist",n],{p,a}]);render();setTimeout(()=>{const i=document.getElementById("xn");if(i)i.focus();},50);
+}
+function toggleExtra(id){const e=S.extras[id];if(e){e.done=!e.done;save();sync([["extras",id,"done"],e.done]);render();}}
+function delExtra(id){delete S.extras[id];save();sync([["extras",id],undefined]);render();}
+function clearExtrasDone(){const ops=[];Object.values(S.extras).filter(x=>x.done).forEach(x=>{delete S.extras[x.id];ops.push([["extras",x.id],undefined]);});save();sync(...ops);render();toast("🧹 Extras cochés retirés");}
+
+function vPlacard(){
+  const storeBtns=Object.entries(STORES).map(([k,v])=>`<button class="chip ${S.store===k?"on":""}" onclick="setStore('${k}')">${v.n}</button>`).join("");
+  const all=Object.values(ING).concat(Object.values(S.customI));
+  let html=vSync()+`<h2>Magasin pour l’estimation</h2><div class="chips">${storeBtns}</div>
+    <h2>Ce que j’ai toujours à la maison</h2><p class="note">Activé = retiré de la liste de courses et du budget. Les basiques (huile, épices, beurre…) sont activés par défaut.</p>`;
+  AISLES.forEach(([a,label])=>{
+    const items=all.filter(x=>x.a===a).sort((p,q)=>(inStock(q.id)-inStock(p.id))||p.n.localeCompare(q.n));
+    if(!items.length)return;
+    html+=`<h2>${label}</h2><div class="list">${items.map(x=>`<div class="item" onclick="setStock('${x.id}',${!inStock(x.id)})"><span class="nm">${esc(x.n)}</span><span class="tg ${inStock(x.id)?"on":""}"></span></div>`).join("")}</div>`;
+  });
+  html+=`<h2>Sauvegarde</h2><div class="btns"><button class="btn" onclick="exportData()">💾 Exporter</button><button class="btn" onclick="document.getElementById('imp').click()">📥 Importer</button><button class="btn warn" onclick="resetAll()">Tout réinitialiser</button></div>
+  <input type="file" id="imp" accept="application/json" style="display:none" onchange="importData(this)">
+  <p class="note">Tes choix sont enregistrés sur ce téléphone. Exporte de temps en temps pour garder tes recettes perso au chaud.</p>`;
+  return html;
+}
+
+/* ================= ACTIONS ================= */
+function toggleWeek(id){if(id in S.week)delete S.week[id];else S.week[id]=rec(id)?.b||4;save();sync([["week",id],S.week[id]]);render();refreshDetail(id);}
+function setServ(id,v){v=Math.max(1,Math.min(16,v));S.week[id]=v;save();sync([["week",id],v]);render();}
+function fillWeek(){
+  const pool=allR().filter(r=>!(r.id in S.week));
+  const usedCats=Object.keys(S.week).map(id=>rec(id)?.c);
+  while(Object.keys(S.week).length<5&&pool.length){
+    let cands=pool.filter(r=>!usedCats.includes(r.c));if(!cands.length)cands=pool;
+    const r=cands[Math.floor(Math.random()*cands.length)];
+    S.week[r.id]=r.b;usedCats.push(r.c);pool.splice(pool.indexOf(r),1);
+  }
+  S.checked={};save();sync([["week"],S.week],[["checked"],{}]);go("semaine");toast("🎲 Semaine complétée !");
+}
+function clearWeek(){if(confirmBox("Vider la semaine ?")){S.week={};S.checked={};save();sync([["week"],{}],[["checked"],{}]);render();}}
+function toggleCheck(id){S.checked[id]=!S.checked[id];save();sync([["checked",id],S.checked[id]]);render();}
+function resetChecks(){S.checked={};const ops=[[["checked"],{}]];Object.values(S.extras).forEach(e=>{e.done=false;ops.push([["extras",e.id,"done"],false]);});save();sync(...ops);render();toast("Liste décochée");}
+function setStore(k){S.store=k;save();sync([["store"],k]);render();}
+function setStock(id,v){S.stock[id]=v;save();sync([["stock",id],v]);render();}
+function confirmBox(m){return window.confirm(m);}
+function toast(m){const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),1800);}
+
+function shareList(){
+  const sh=shopping();let txt=`🛒 Courses Popote (${STORES[S.store].n}) ≈ ${eur(sh.total)}\n`;
+  AISLES.forEach(([a,label])=>{const it=sh.buy.filter(b=>b.x.a===a&&!b.done);const ex=sh.extras.filter(e=>e.a===a&&!e.done);if(!it.length&&!ex.length)return;
+    txt+=`\n${label}\n`+it.map(b=>`☐ ${b.x.n} — ${b.x.u==="pc"?"× "+fmtQ(b.x.pk>1?b.q:b.bq,"pc"):fmtQ(b.q,b.x.u)} ${buyLabel(b.x,b.q)}`.trim()).concat(ex.map(e=>`☐ ${e.n}`)).join("\n")+"\n";});
+  const plats=Object.keys(S.week).map(id=>rec(id)).filter(Boolean).map(r=>`• ${r.n} (${S.week[r.id]} pers.)`).join("\n");
+  if(plats)txt+=`\n🍽️ Plats de la semaine\n${plats}`;
+  if(navigator.share){navigator.share({text:txt}).catch(()=>{});}
+  else if(navigator.clipboard){navigator.clipboard.writeText(txt).then(()=>toast("📋 Liste copiée"),()=>toast("Copie impossible"));}
+}
+function exportData(){
+  const blob=new Blob([JSON.stringify(S,null,1)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="popote-sauvegarde.json";a.click();
+}
+function importData(inp){
+  const f=inp.files[0];if(!f)return;const rd=new FileReader();
+  rd.onload=()=>{try{const d=JSON.parse(rd.result);S=Object.assign({week:{},checked:{},stock:{},store:"mix",customR:{},customI:{},extras:{},xhist:{}},d);migrate();save();pushAll();render();toast("✅ Données importées");}catch(e){toast("Fichier invalide");}};
+  rd.readAsText(f);
+}
+function resetAll(){if(confirmBox("Effacer semaine, placard et recettes perso ?")){S={week:{},checked:{},stock:{},store:"mix",customR:{},customI:{},extras:{},xhist:{}};save();pushAll();render();}}
+
+/* ================= FICHE RECETTE ================= */
+let detailId=null,detailServ=4;
+function openDetail(id){detailId=id;const r=rec(id);detailServ=S.week[id]||r.b;drawDetail();}
+function refreshDetail(id){if(detailId===id&&document.getElementById("modal").innerHTML)drawDetail();}
+function closeModal(){document.getElementById("modal").innerHTML="";detailId=null;}
+function setDetailServ(v){v=Math.max(1,Math.min(16,v));detailServ=v;if(detailId in S.week){S.week[detailId]=v;save();render();}drawDetail();}
+function drawDetail(){
+  const r=rec(detailId);if(!r)return closeModal();const cat=CATS[r.c]||CATS.perso;const st=recipeStats(r,detailServ);const k=detailServ/r.b;const on=r.id in S.week;
+  document.getElementById("modal").innerHTML=`<div class="modal" onclick="if(event.target===this)closeModal()"><div class="sheet">
+   <div class="hero" style="background:${cat.bg}"><button class="close" onclick="closeModal()">✕</button><div class="em">${esc(r.e||"🍽️")}</div>
+   <h2>${esc(r.n)}</h2><div class="meta"><span>${cat.e} ${cat.n}</span><span>⏱ ${r.t} min</span><span>🔥 ${Math.round(st.perKcal)} kcal/portion</span><span>💪 ${Math.round(st.perProt)} g prot./portion</span><span>💶 ${eur(st.perCost)}/portion</span></div></div>
+   <div class="sec">
+    <div class="servbar"><div><div class="t">Portions</div><div class="s">≈ ${eur(st.cost)} pour ${detailServ} · hors placard</div></div>
+      <div class="stepper"><button onclick="setDetailServ(${detailServ-1})">−</button><span>${detailServ}</span><button onclick="setDetailServ(${detailServ+1})">+</button></div></div>
+    <button class="btn ${on?"":"pri"}" style="width:100%" onclick="toggleWeek('${r.id}')">${on?"✓ Dans ma semaine — retirer":"＋ Ajouter à ma semaine"}</button>
+    <h2>Ingrédients</h2><ul class="ingl">${r.i.map(([id,q])=>{const x=ing(id);if(!x)return"";const s=inStock(id);
+      return `<li class="${s?"st":""}"><span>${esc(x.n)}${s?" 🧂":""}</span><b>${x.u==="pc"?"× "+fmtQ(q*k,"pc"):fmtQ(q*k,x.u)}</b></li>`;}).join("")}</ul>
+    <p class="note">🧂 = déjà au placard (non compté dans le prix)</p>
+    <h2>Préparation</h2><ol class="steps">${r.s.map(s=>`<li><span>${esc(s)}</span></li>`).join("")}</ol>
+    <p class="note">🍱 Pour le boulot : mettre 2 portions en boîte dès la fin de cuisson, laisser tiédir puis frigo. Réchauffer 2-3 min au micro-ondes.</p>
+    ${r.custom?`<div class="btns"><button class="btn" onclick="openForm('${r.id}')">✏️ Modifier</button><button class="btn warn" onclick="delRecipe('${r.id}')">🗑 Supprimer</button></div>`:""}
+   </div></div></div>`;
+}
+
+/* ================= FORMULAIRE RECETTE PERSO ================= */
+let formId=null;
+function ingByName(n){n=n.trim().toLowerCase();return Object.values(ING).concat(Object.values(S.customI)).find(x=>x.n.toLowerCase()===n);}
+function fillDatalist(){document.getElementById("inglist").innerHTML=Object.values(ING).concat(Object.values(S.customI)).map(x=>`<option value="${esc(x.n)}">`).join("");}
+function irow(name="",qty=""){
+  return `<div class="irow"><div class="l1"><input class="iname" list="inglist" placeholder="Ingrédient" value="${esc(name)}" oninput="checkRow(this)"><input class="iqty" type="number" inputmode="decimal" step="any" placeholder="Qté" value="${qty}"><span class="iunit"></span><button class="del" onclick="this.closest('.irow').remove()">✕</button></div>
+  <div class="l2"><select class="nu">${Object.entries(UNITS).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select><input class="np" type="number" inputmode="decimal" step="any" placeholder="Prix €/kg, L ou pièce"><input class="nk" type="number" inputmode="decimal" step="any" placeholder="kcal /100 g ou /pièce"><select class="na">${AISLES.map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></div></div>`;
+}
+function checkRow(inp){
+  const row=inp.closest(".irow");const x=ingByName(inp.value);
+  row.querySelector(".iunit").textContent=x?(x.u==="pc"?"pc":x.u==="cc"?"c.à.c":x.u):"";
+  row.classList.toggle("new",!x&&inp.value.trim().length>1);
+}
+function addRow(){document.getElementById("irows").insertAdjacentHTML("beforeend",irow());}
+function openForm(id){
+  formId=id||null;const r=id?rec(id):null;fillDatalist();
+  document.getElementById("modal").innerHTML=`<div class="modal" onclick="if(event.target===this)closeModal()"><div class="sheet">
+   <div class="hero" style="background:${CATS.perso.bg}"><button class="close" onclick="closeModal()">✕</button><div class="em">⭐</div><h2>${r?"Modifier la recette":"Nouvelle recette"}</h2></div>
+   <div class="sec">
+    <div class="two"><label class="fld"><span>Emoji</span><input id="f_e" maxlength="4" value="${esc(r?.e||"🍽️")}"></label><label class="fld"><span>Temps (min)</span><input id="f_t" type="number" inputmode="numeric" value="${r?.t||45}"></label></div>
+    <label class="fld"><span>Nom du plat</span><input id="f_n" value="${esc(r?.n||"")}" placeholder="Ex : Gratin de courgettes au poulet"></label>
+    <label class="fld"><span>Pour combien de portions sont les quantités ?</span><input id="f_b" type="number" inputmode="numeric" value="${r?.b||4}"></label>
+    <h2>Ingrédients</h2><p class="note">Choisis dans la liste ou tape un nouvel ingrédient (on te demandera son prix et son rayon). Unités : g, ml, pièce ou c.à.c.</p>
+    <div id="irows">${(r?r.i.map(([iid,q])=>irow(ing(iid)?.n||"",q)).join(""):irow()+irow()+irow())}</div>
+    <button class="btn sm" onclick="addRow()">＋ Ingrédient</button>
+    <label class="fld"><span>Étapes (une par ligne)</span><textarea id="f_s" placeholder="Faire revenir les oignons…">${esc(r?r.s.join("\n"):"")}</textarea></label>
+    <button class="btn pri" style="width:100%" onclick="saveForm()">💾 Enregistrer</button>
+   </div></div></div>`;
+  document.querySelectorAll("#irows .iname").forEach(checkRow);
+}
+function slug(s){return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g,"_").slice(0,24);}
+function saveForm(){
+  const n=document.getElementById("f_n").value.trim();if(!n)return toast("Donne un nom au plat");
+  const items=[],newI=[];let err="";
+  document.querySelectorAll("#irows .irow").forEach(row=>{
+    const name=row.querySelector(".iname").value.trim();const q=parseFloat(String(row.querySelector(".iqty").value).replace(",","."));
+    if(!name)return;if(!(q>0)){err="Quantité manquante pour « "+name+" »";return;}
+    let x=ingByName(name);
+    if(!x){const p=parseFloat(String(row.querySelector(".np").value).replace(",","."));
+      const kc=parseFloat(String(row.querySelector(".nk").value).replace(",","."))||0;
+      const id="c_"+slug(name)+"_"+Date.now().toString(36).slice(-4);
+      x={id,n:name,u:row.querySelector(".nu").value,p:p>0?p:0,pk:0,a:row.querySelector(".na").value,pr:0,b:false,pl:"",kc};
+      S.customI[id]=x;newI.push(x);}
+    items.push([x.id,q]);
+  });
+  if(err)return toast(err);if(!items.length)return toast("Ajoute au moins un ingrédient");
+  const r={id:formId||("p_"+Date.now().toString(36)),n,e:document.getElementById("f_e").value.trim()||"🍽️",c:"perso",
+    t:parseInt(document.getElementById("f_t").value)||45,b:Math.max(1,parseInt(document.getElementById("f_b").value)||4),
+    i:items,s:document.getElementById("f_s").value.split("\n").map(s=>s.trim()).filter(Boolean),custom:true};
+  S.customR[r.id]=r;
+  save();sync(...newI.map(x=>[["customI",x.id],x]),[["customR",r.id],JSON.stringify(r)]);closeModal();UI.filter="perso";go("recettes");toast("⭐ Recette enregistrée");
+}
+function delRecipe(id){if(!confirmBox("Supprimer cette recette ?"))return;delete S.customR[id];delete S.week[id];save();sync([["customR",id],undefined],[["week",id],undefined]);closeModal();render();}
+
+/* ================= SYNCHRO FIREBASE ================= */
+const FB_URL="https://www.gstatic.com/firebasejs/10.12.2/";
+const SKEY="popote_sync";
+let SY={cfg:null,code:null,mode:null};
+try{SY=Object.assign(SY,JSON.parse(localStorage.getItem(SKEY)||"{}"));}catch(e){}
+function saveSY(){try{localStorage.setItem(SKEY,JSON.stringify(SY));}catch(e){}}
+let FB=null,DB=null,unsub=null,syncState="off",syncErr="",pendingRender=false;
+
+function toRemote(){
+  const cr={};Object.values(S.customR).forEach(r=>cr[r.id]=JSON.stringify(r));
+  return {week:S.week,checked:S.checked,stock:S.stock,store:S.store,extras:S.extras,xhist:S.xhist,customI:S.customI,customR:cr,v:1};
+}
+function fromRemote(d){
+  S.week=d.week||{};S.checked=d.checked||{};S.stock=d.stock||{};S.store=d.store||"mix";
+  S.extras=d.extras||{};S.xhist=d.xhist||{};S.customI=d.customI||{};
+  const cr={};for(const id in (d.customR||{})){try{cr[id]=JSON.parse(d.customR[id]);}catch(e){}}S.customR=cr;
+  migrate();
+}
+/* sync([[chemin],valeur], …) — valeur undefined = suppression du champ */
+function sync(...ops){
+  if(!FB||!ops.length)return;const m=FB.m;const args=[];
+  ops.forEach(([path,val])=>{args.push(new m.FieldPath(...path.map(String)),val===undefined?m.deleteField():val);});
+  m.updateDoc(FB.ref,...args).catch(e=>{syncState="error";syncErr=e.code||e.message;scheduleRender();});
+}
+function pushAll(){if(FB)FB.m.setDoc(FB.ref,toRemote()).catch(e=>{syncState="error";syncErr=e.code||e.message;scheduleRender();});}
+function scheduleRender(){
+  const a=document.activeElement;
+  if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&!a.closest("#modal")){pendingRender=true;return;}
+  render();if(detailId)drawDetail();
+}
+document.addEventListener("focusout",()=>{if(pendingRender){pendingRender=false;setTimeout(()=>{render();if(detailId)drawDetail();},300);}});
+
+async function connect(){
+  if(!SY.cfg||!SY.code)return;
+  syncState="connecting";syncErr="";scheduleRender();
+  try{
+    const [a,f]=await Promise.all([import(FB_URL+"firebase-app.js"),import(FB_URL+"firebase-firestore.js")]);
+    if(!DB){
+      const app=a.getApps().length?a.getApp():a.initializeApp(SY.cfg);
+      try{DB=f.initializeFirestore(app,{localCache:f.persistentLocalCache({tabManager:f.persistentMultipleTabManager()})});}
+      catch(e){DB=f.getFirestore(app);}
+    }
+    const ref=f.doc(DB,"foyers",SY.code);FB={m:f,ref};
+    if(SY.mode==="create"){await f.setDoc(ref,toRemote());}
+    else if(SY.mode==="join"){
+      const snap=await f.getDocFromServer(ref);
+      if(!snap.exists()){FB=null;syncState="error";syncErr="Code de foyer introuvable";SY.code=null;SY.mode=null;saveSY();scheduleRender();return;}
+      fromRemote(snap.data());save();toast("👥 Foyer rejoint !");
+    }
+    SY.mode="resume";saveSY();
+    if(unsub)unsub();
+    unsub=f.onSnapshot(ref,{includeMetadataChanges:true},snap=>{
+      syncState=snap.metadata.fromCache?"offline":(snap.metadata.hasPendingWrites?"pending":"ok");
+      if(snap.exists()){fromRemote(snap.data());save();}
+      scheduleRender();
+    },e=>{syncState="error";syncErr=e.code||e.message;scheduleRender();});
+  }catch(e){FB=null;syncState=navigator.onLine?"error":"offline";syncErr=e.code||e.message||"";scheduleRender();}
+}
+function parseCfg(t){
+  try{const j=JSON.parse(t);if(j&&j.projectId&&j.apiKey)return j;}catch(e){}
+  const o={};t.replace(/([A-Za-z]+)\s*:\s*["']([^"']+)["']/g,(m,k,v)=>{o[k]=v;});
+  return o.projectId&&o.apiKey?o:null;
+}
+function randCode(){const c="abcdefghjkmnpqrstuvwxyz23456789";let s="popote-";for(let i=0;i<8;i++)s+=c[Math.floor(Math.random()*c.length)];return s;}
+function createFoyer(){
+  const cfg=parseCfg(document.getElementById("cfgIn").value);if(!cfg)return toast("Config Firebase non reconnue");
+  SY={cfg,code:randCode(),mode:"create"};saveSY();connect();
+}
+function joinFoyer(){
+  const cfg=SY.cfg||parseCfg(document.getElementById("cfgIn").value);if(!cfg)return toast("Colle d’abord la config Firebase");
+  const code=document.getElementById("codeIn").value.trim().toLowerCase();if(!code)return toast("Tape le code du foyer");
+  if(!confirmBox("Les données de ce téléphone seront remplacées par celles du foyer. OK ?"))return;
+  SY={cfg,code,mode:"join"};saveSY();connect();
+}
+function inviteLink(){return location.origin+location.pathname+"#join="+btoa(unescape(encodeURIComponent(JSON.stringify({c:SY.cfg,k:SY.code}))));}
+function invite(){
+  const url=inviteLink(),text="Rejoins notre foyer sur Popote 🍲";
+  if(navigator.share)navigator.share({title:"Popote",text,url}).catch(()=>{});
+  else if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>toast("🔗 Lien copié"));
+}
+function leaveFoyer(){
+  if(!confirmBox("Arrêter la synchro sur ce téléphone ? (tes données restent ici)"))return;
+  if(unsub)unsub();unsub=null;FB=null;SY={cfg:SY.cfg,code:null,mode:null};saveSY();syncState="off";render();
+}
+function forgetCfg(){if(!confirmBox("Effacer la config Firebase de ce téléphone ?"))return;SY={cfg:null,code:null,mode:null};saveSY();location.reload();}
+function syncDot(){return {ok:"🟢",pending:"🟡",offline:"🟠",connecting:"⏳",error:"🔴"}[syncState]||"⚪";}
+function vSync(){
+  let h=`<h2>👥 Synchro à deux téléphones</h2><div class="list sync">`;
+  if(SY.code){
+    const lbl={ok:"🟢 Synchronisé",pending:"🟡 Envoi en cours…",offline:"🟠 Hors ligne : tes modifs partent dès le retour du réseau",connecting:"⏳ Connexion…",error:"🔴 Erreur : "+esc(syncErr)}[syncState]||"⚪ Déconnecté";
+    h+=`<div class="st">${lbl}</div><p>Code du foyer :</p><div class="code">${esc(SY.code)}</div>
+      <div class="btns" style="margin:0"><button class="btn pri sm" onclick="invite()">📤 Inviter l’autre téléphone</button><button class="btn sm" onclick="connect()">↻ Reconnecter</button><button class="btn sm warn" onclick="leaveFoyer()">Quitter</button></div>`;
+  }else{
+    if(!SY.cfg)h+=`<p><b>1.</b> Colle ici la config Firebase (le bloc <code>firebaseConfig</code>) :</p><textarea id="cfgIn" placeholder='const firebaseConfig = { apiKey: "…", projectId: "…", … };'></textarea>`;
+    else h+=`<p>✅ Config Firebase enregistrée (<b>${esc(SY.cfg.projectId)}</b>). <button class="mini" onclick="forgetCfg()">Changer</button></p><input type="hidden" id="cfgIn" value="">`;
+    h+=`<div class="btns" style="margin:10px 0"><button class="btn pri sm" onclick="createFoyer()">🏠 Créer un foyer</button></div>
+      <p>Ou rejoindre un foyer existant (le plus simple : ouvrir le lien d’invitation reçu) :</p>
+      <div style="display:flex;gap:8px"><input id="codeIn" placeholder="popote-xxxxxxxx" autocapitalize="off"><button class="btn sm" onclick="joinFoyer()">Rejoindre</button></div>`;
+    if(syncState==="error")h+=`<p style="color:var(--tomato);margin-top:8px">🔴 ${esc(syncErr)}</p>`;
+  }
+  return h+`</div>`;
+}
+/* Lien d'invitation */
+(function(){
+  const m=location.hash.match(/^#join=(.+)$/);if(!m)return;
+  try{const d=JSON.parse(decodeURIComponent(escape(atob(m[1]))));
+    if(d.c&&d.k){SY={cfg:d.c,code:d.k,mode:"join"};saveSY();}
+  }catch(e){}
+  history.replaceState(null,"",location.pathname);
+})();
+if(SY.code)connect();
+window.addEventListener("online",()=>{if(SY.code&&!FB)connect();});
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+render();
+</script>
+</body>
+</html>
